@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>12.26초를 잡아라!</title>
+    <style>
+        body {
+            font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* 우측 상단 실패 횟수 카운터 */
+        #fail-counter-box {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 15px 25px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #555;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            font-size: 1.5rem;
+            z-index: 10;
+        }
+
+        #fail-num {
+            color: #F44336;
+            font-size: 2rem;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        #game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 600px;
+            margin-top: 60px;
+        }
+
+        #game-instruction {
+            font-size: 1.3rem;
+            color: #555;
+            font-weight: bold;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            word-break: keep-all;
+        }
+
+        #timer {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 40px;
+        }
+
+        .circle-btn {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+
+        .circle-btn:active { transform: scale(0.95); }
+        #action-btn.start { background-color: #4CAF50; }
+        #action-btn.stop { background-color: #F44336; }
+
+        #message {
+            font-size: 2rem;
+            color: #FF5722;
+            font-weight: bold;
+            margin-top: 30px;
+            min-height: 40px;
+        }
+
+        #fail-area {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        img {
+            max-width: 80%;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* 말풍선 스타일 */
+        #special-msg {
+            display: none;
+            background-color: #fff;
+            border: 3px solid #FF9800;
+            color: #333;
+            padding: 15px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            position: relative;
+            word-break: keep-all;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 85%;
+        }
+
+        #special-msg::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: #FF9800 transparent transparent transparent;
+        }
+
+        #retry-btn {
+            margin-top: 20px;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            display: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        #success-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 1s ease-out;
+            width: 100%;
+        }
+
+        #success-screen h1 {
+            color: #E91E63;
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            word-break: keep-all;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="fail-counter-box">실패 횟수 <span id="fail-num">0</span></div>
+
+    <div id="game-container">
+        <div id="game-instruction">당신의 생일 12.26초를 잡으면 선물을 드립니다!</div>
+        <div id="timer">0.00</div>
+        <button id="action-btn" class="circle-btn start" onclick="toggleTimer()">START</button>
+        
+        <div id="message"></div>
+        
+        <div id="fail-area">
+            <div id="special-msg"></div>
+            
+            <img id="fail-img" src="fail.jpg" onerror="this.src='fail.jpeg'; this.onerror=function(){this.src='fail.png';};" alt="실패 이미지">
+        </div>
+        
+        <button id="retry-btn" onclick="resetGame()">넌 할 수 있어!</button>
+    </div>
+
+    <div id="success-screen">
+        <h1>생일 축하합니다!</h1>
+        <img id="prize-img" src="success.jpg" onerror="this.src='success.jpeg'; this.onerror=function(){this.src='success.png';};" alt="생일 선물">
+    </div>
+
+    <script>
+        let timerDisplay = document.getElementById('timer');
+        let actionBtn = document.getElementById('action-btn');
+        let messageDisplay = document.getElementById('message');
+        let retryBtn = document.getElementById('retry-btn');
+        let gameContainer = document.getElementById('game-container');
+        let successScreen = document.getElementById('success-screen');
+        
+        let failArea = document.getElementById('fail-area');
+        let specialMsg = document.getElementById('special-msg');
+        let failNumDisplay = document.getElementById('fail-num');
+
+        let startTime;
+        let tInterval;
+        let running = false;
+        let failCount = 0;
+
+        const failMessages = [
+            "언제까지 실패하나요?",
+            "언제까지 실패할건가요?",
+            "오늘 안에 성공할 수 있죠?",
+            "저는 당신에게 선물을 드리고 싶어요!",
+            "저는 언제나 당신을 응원해요!",
+            "선물이 당신을 기다리고 있어요!"
+        ];
+
+        function toggleTimer() {
+            if (!running) {
+                startTimer();
+            } else {
+                stopTimer();
+            }
+        }
+
+        function startTimer() {
+            running = true;
+            startTime = new Date().getTime();
+            tInterval = setInterval(getShowTime, 10);
+            
+            actionBtn.innerText = "STOP";
+            actionBtn.classList.remove('start');
+            actionBtn.classList.add('stop');
+            
+            messageDisplay.innerText = "";
+            retryBtn.style.display = "none";
+            failArea.style.display = "none";
+            specialMsg.style.display = "none";
+        }
+
+        function stopTimer() {
+            running = false;
+            clearInterval(tInterval);
+            let currentTime = timerDisplay.innerText;
+
+            if (currentTime === "12.26") {
+                gameWin();
+            } else {
+                gameLose();
+            }
+        }
+
+        function getShowTime() {
+            let updatedTime = new Date().getTime();
+            let difference = updatedTime - startTime;
+            let totalSeconds = (difference / 1000).toFixed(2);
+            timerDisplay.innerText = totalSeconds;
+        }
+
+        function gameWin() {
+            gameContainer.style.display = 'none';
+            document.getElementById('fail-counter-box').style.display = 'none';
+            successScreen.style.display = 'flex';
+        }
+
+        function gameLose() {
+            failCount++;
+            failNumDisplay.innerText = failCount;
+
+            messageDisplay.innerText = "꺼병!";
+            failArea.style.display = "flex";
+            retryBtn.style.display = "inline-block";
+            
+            // --- 문구 표시 로직 ---
+            
+            // 1회 ~ 5회 실패 시: 응원 문구 고정
+            if (failCount <= 5) {
+                specialMsg.innerText = "꼭 성공하세요!";
+                specialMsg.style.display = "block";
+            } 
+            // 6회 실패 이상부터: 5회 단위로 도발 멘트 변경
+            else {
+                // (6~10회: 1번 멘트), (11~15회: 2번 멘트)... 이렇게 계산
+                let groupIndex = Math.ceil(failCount / 5) - 2;
+                
+                // 순환되도록 나머지 연산
+                let msgIndex = groupIndex % failMessages.length;
+                
+                specialMsg.innerText = failMessages[msgIndex];
+                specialMsg.style.display = "block";
+            }
+            
+            actionBtn.innerText = "STOP"; 
+            actionBtn.disabled = true;
+            actionBtn.style.opacity = "0.5";
+            actionBtn.style.cursor = "not-allowed";
+        }
+
+        function resetGame() {
+            clearInterval(tInterval);
+            running = false;
+            timerDisplay.innerText = "0.00";
+            messageDisplay.innerText = "";
+            retryBtn.style.display = "none";
+            failArea.style.display = "none"; 
+            
+            actionBtn.innerText = "START";
+            actionBtn.classList.remove('stop');
+            actionBtn.classList.add('start');
+            actionBtn.disabled = false;
+            actionBtn.style.opacity = "1";
+            actionBtn.style.cursor = "pointer";
+        }
+    </script>
+</body>
+</html>
